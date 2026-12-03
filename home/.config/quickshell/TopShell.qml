@@ -295,6 +295,7 @@ Scope {
 
             property real fsProg: ((ShellState.fullscreen && win.primary) || win.autoHidden) ? 1 : 0
             Behavior on fsProg { NumberAnimation { duration: Appearance.mIn; easing.type: Easing.OutCubic } }
+            readonly property bool autoHiddenDone: win.autoHidden && win.fsProg >= 0.999
             readonly property bool fsHidden: (ShellState.fullscreen && win.primary) && fsProg >= 0.999
             visible: root.shown
             anchors { top: true; left: true; right: true }
@@ -326,14 +327,18 @@ Scope {
 
             // The mask covers ONLY the notch and the two groups of glyphs. The rest
             // of the band lets the mouse through: the bar is not a surface.
-            mask: win.fsHidden ? nothing : shellRegion
+            mask: win.fsHidden ? nothing : (win.autoHiddenDone ? hotZone : shellRegion)
 
             Region { id: nothing; width: 0; height: 0 }
+            Region { id: hotZone; x: 0; y: 0; width: Math.ceil(win.width); height: 2 }
             Region {
                 id: shellRegion
                 item: notch
                 Region { item: leftGroup; intersection: Intersection.Combine }
                 Region { item: rightGroup; intersection: Intersection.Combine }
+                // Item regions only follow the item itself, not its parents. surface slides with
+                // fsProg, so this zero-size region forces the mask to be recomputed on every frame.
+                Region { intersection: Intersection.Combine; x: surface.y; y: 0; width: 0; height: 0 }
                 // The bubble goes by coordinates and not by `item:` because it needs
                 // to MEASURE ZERO when there is nothing to show. With `item:` the
                 // mouse area would still be there even with the bubble invisible,
