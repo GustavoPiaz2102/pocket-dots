@@ -549,8 +549,8 @@ Item {
                         model: [
                             { icon: "󰌾", label: "Lock",      cmd: "loginctl lock-session" },
                             { icon: "󰤄", label: "Sleep",     cmd: "systemctl suspend" },
-                            { icon: "󰜉", label: "Reiniciar", cmd: "systemctl reboot" },
-                            { icon: "󰐥", label: "Desligar",  cmd: "systemctl poweroff" }
+                            { icon: "󰜉", label: "Reboot", cmd: "systemctl reboot" },
+                            { icon: "󰐥", label: "Shutdown",  cmd: "systemctl poweroff" }
                         ]
                         delegate: Rectangle {
                             required property var modelData
